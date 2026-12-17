@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Science Exhibition Judging</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#14181f;--mut:#667085;--ac:#1a6b5a;--acx:#fff;--bd:#dfe3e8;--ok:#12805c;--bad:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1317;--card:#1a2027;--tx:#eef1f4;--mut:#9aa4b2;--ac:#3fb59c;--acx:#06201a;--bd:#2c353f;--ok:#4cc79b;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0f1317;--card:#1a2027;--tx:#eef1f4;--mut:#9aa4b2;--ac:#3fb59c;--acx:#06201a;--bd:#2c353f;--ok:#4cc79b;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:12px 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.mut{color:var(--mut);font-size:14px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.sel{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+input[type=text],textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+textarea{min-height:300px}
+.tabs,.chips,.row{display:flex;gap:8px;flex-wrap:wrap}
+.chips{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}
+.chips button{white-space:nowrap;min-width:48px}
+.crit{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
+.mk{width:76px;font:inherit;font-size:20px;text-align:center;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.tot{font-weight:700;font-size:18px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bdg{display:inline-block;background:var(--ac);color:var(--acx);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}
+th:nth-child(3),td:nth-child(3){text-align:left}
+td.j{white-space:normal;min-width:96px;line-height:1.25}td.j small{color:var(--mut);font-size:12px}
+td.av{font-weight:700}
+td.gs{background:color-mix(in srgb,var(--ac) 9%,transparent)}
+td.gw{background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.win{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--bg)}.win small{display:block;color:var(--mut);font-size:13px}.win b{font-size:16px}
+tr.tie td{background:color-mix(in srgb,#f5a623 24%,transparent)}
+select{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);max-width:100%}
+.rvc{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--bg)}
+.rvl{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input.rv{width:64px;font:inherit;text-align:center;padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.alert{border:2px solid #d98a00;border-radius:12px;padding:10px 12px;margin:10px 0;background:color-mix(in srgb,#f5a623 18%,transparent)}
+.win.big{grid-column:1/-1;border:2px solid var(--ac)}.win.big b{font-size:18px}.pl{padding:4px 0}
+.pos{display:inline-block;min-width:26px;padding:2px 6px;border-radius:8px;font-weight:700}.pos.t1{background:#f5c542;color:#3a2b00}.pos.t2{background:#cfd6de;color:#1d2530}.pos.t3{background:#e0a878;color:#33200c}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+</style></head>
+<body><div id="app"><p class="mut">Loading…</p></div><div id="toast"></div>
+<script>
+const DEMO_SCHOOLS=['Allama Iqbal Public School','Sir Syed Science Academy','Quaid-e-Azam Grammar School','Fatima Jinnah Girls School','Shah Latif Model School','Sachal Sarmast High School','Bhittai Science College','Indus Valley School','Mehran Public School','Al-Noor Academy','Iqra Foundation School','Cambridge Heights School','Green Crescent School','Rehmat Model Academy','Pak Star Grammar School','Hamdard Public School','Daharki Science Academy','Ghotki Excellence School','Sukkur Scholars School','Khairpur Pioneer School','Larkana Learners Academy','Mirpur Mathelo Model School','Roshan Tara School','Naseem Public School','Zubaida Girls Academy','Ibn-e-Sina Science School','Kashmir Road Grammar School','Sunrise International School','Wisdom Tree School','Future Leaders Academy'];
+const N=30,TYPES=[['static','Static model'],['working','Working model']],TL={static:'Static model',working:'Working model'},CRIT=[['q','Quality of model'],['p','Quality of presentation'],['c','Creativity']];
+// Every judge has ONE model type (static / working) and a set of schools to judge.
+const DEFAULT_RAW=[
+ ['Dr. Ayesha Khan','static','1-15'],['Prof. Imran Shaikh','static','1-15'],
+ ['Dr. Farah Soomro','static','16-30'],['Prof. Asif Mirani','static','16-30'],
+ ['Ms. Sana Memon','working','1-15'],['Mr. Bilal Chandio','working','1-15'],
+ ['Ms. Hira Abro','working','16-30'],['Mr. Kashif Jatoi','working','16-30']
+].map(r=>({name:r[0],type:r[1],schools:r[2]}));
+function parseSch(s){const set=new Set();String(s||'').split(';').forEach(p=>{p=p.trim();if(!p)return;const m=p.match(/^(\d+)\s*-\s*(\d+)$/);if(m){for(let i=+m[1];i<=+m[2];i++)if(i>=1&&i<=N)set.add(i)}else if(/^\d+$/.test(p)&&+p>=1&&+p<=N)set.add(+p)});return [...set].sort((a,b)=>a-b)}
+function fmt(l){if(!l.length)return '';const o=[];let a=l[0],b=a;for(let i=1;i<=l.length;i++){if(l[i]===b+1)b=l[i];else{o.push(a===b?''+a:a+'–'+b);a=l[i];b=a}}return o.join(', ')}
+const mk=raw=>raw.map((j,i)=>{const s=j.schools||(j.group==='B'?'16-30':j.group==='A'?'1-15':'');return {id:'j'+(i+1),name:j.name,type:j.type,schools:s,list:parseSch(s)}});
+let db=null,user=null,isAdmin=false,scores=[],names={},draft={},review={},JUDGES=mk(DEFAULT_RAW);
+const S={tab:'score',jid:ls('jid'),school:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
+const sname=i=>names[i]||DEMO_SCHOOLS[i-1]||('School '+i);
+const ALL=Array.from({length:N},(_,i)=>i+1);
+const judgesFor=(i,t)=>JUDGES.filter(j=>j.type===t&&j.list.includes(i));
+const maxSlots=t=>Math.max(1,...ALL.map(i=>judgesFor(i,t).length));
+const cur=()=>JUDGES.find(j=>j.id===S.jid)||null;
+const mine=s=>{const J=cur();return J?scores.find(x=>x.jid===J.id&&x.school===s&&x.type===J.type):null};
+const vals=s=>{const m=mine(s);return draft[s]||(m?{q:m.q,p:m.p,c:m.c}:{q:'',p:'',c:''})};
+const sum=v=>(+v.q||0)+(+v.p||0)+(+v.c||0);
+function missing(){return TYPES.map(([t,l])=>{const m=ALL.filter(i=>!judgesFor(i,t).length);return m.length?`${l}: no judge for schools ${fmt(m)}`:''}).filter(Boolean)}
+
+function render(){
+  const a=$('#app');
+  if(!db){a.innerHTML='<h1>Science Exhibition Judging</h1><div class="card"><p><b>Could not connect to the database.</b></p><p>1. Make sure you are signed in to claude.ai.<br>2. Open this link directly in a browser tab or the Claude app, not inside a chat preview.<br>3. Reload the page.<br>4. If it still fails, ask the owner to share this page with you as a Contributor.</p></div>';return}
+  let h='<h1>🔬 Science Exhibition Judging</h1>';
+  if(isAdmin)h+='<div class="tabs" style="margin-bottom:12px">'+[['score','Score'],['results','Master results'],['setup','Setup']].map(t=>`<button data-act="tab" data-v="${t[0]}" class="${S.tab===t[0]?'sel':''}">${t[1]}</button>`).join('')+'</div>';
+  if(S.tab==='results'&&isAdmin)h+=results();
+  else if(S.tab==='setup'&&isAdmin)h+=setup();
+  else h+=judge();
+  a.innerHTML=h;
+}
+
+function signin(){
+  let h=`<div class="card"><h2>Judge sign-in</h2><p class="mut">Tap your name. You will see only your own model type and your own schools.</p>`;
+  TYPES.forEach(([t,l])=>{
+    const labels=[...new Set(JUDGES.filter(j=>j.type===t).map(j=>fmt(j.list)))];
+    h+=`<h3>${l}</h3>`;
+    labels.forEach(lb=>{h+=`<div class="mut" style="margin:8px 0 6px">Schools ${esc(lb)}</div><div class="row">`+JUDGES.filter(j=>j.type===t&&fmt(j.list)===lb).map(j=>`<button data-act="pick" data-v="${j.id}">${esc(j.name)}</button>`).join('')+'</div>'});
+  });
+  return h+'</div>';
+}
+function judge(){
+  const J=cur();
+  if(!J)return signin();
+  const list=J.list;if(!list.length)return `<div class="card"><b>${esc(J.name)}</b><p class="mut">No schools assigned. Ask the admin.</p><button data-act="change">Change</button></div>`;
+  if(!S.school||!list.includes(S.school))S.school=list[0];
+  const done=list.filter(i=>mine(i)).length;
+  let h=`<div class="card row" style="justify-content:space-between;align-items:center"><div><b>${esc(J.name)}</b> <span class="bdg">${TL[J.type]}</span><div class="mut">Schools ${esc(fmt(list))} · ${done}/${list.length} done</div></div><button data-act="change">Change</button></div>`;
+  h+='<div class="chips">'+list.map(i=>`<button data-act="chip" data-v="${i}" class="${S.school===i?'sel':''}">${i}${mine(i)?' ✓':''}</button>`).join('')+'</div>';
+  h+=`<h2 style="margin-top:10px">${S.school}. ${esc(sname(S.school))}</h2>`;
+  const v=vals(S.school),m=mine(S.school),saved=m&&!draft[S.school];
+  h+=`<div class="card"><h2>${TL[J.type]}</h2>`+CRIT.map(([k,l])=>`<div class="crit"><label for="i-${k}">${l} <span class="mut">(0–10)</span></label><input class="mk" id="i-${k}" type="number" inputmode="numeric" min="0" max="10" step="1" data-k="${k}" value="${esc(v[k])}"></div>`).join('')+
+  `<div class="crit"><span>Total</span><span class="tot"><span id="tt">${sum(v)}</span> / 30</span></div>
+  <div class="row" style="align-items:center"><button class="p" data-act="save">Save ${TL[J.type].toLowerCase()}</button><span class="ok" id="ss">${saved?'Saved ✓':''}</span></div></div>`;
+  return h;
+}
+
+const ORD=['','1st','2nd','3rd'];
+const rv=i=>review[i]||{s:0,w:0,c:0};
+function rankBy(arr,key,has){const s=arr.filter(has).sort((a,b)=>b[key]-a[key]);s.forEach((r,i)=>{r[key+'Rank']=i&&Math.abs(s[i-1][key]-r[key])<1e-9?s[i-1][key+'Rank']:i+1});arr.filter(r=>!has(r)).forEach(r=>{r[key+'Rank']=null})}
+function agg(){
+  const out=ALL.map(i=>{
+    const r={school:i,name:sname(i),rev:rv(i),cq:0,cp:0,cc:0};
+    TYPES.forEach(([t])=>{
+      r[t+'J']=judgesFor(i,t).map(j=>({j,s:scores.find(x=>x.school===i&&x.type===t&&x.jid===j.id)||null}));
+      const got=r[t+'J'].filter(x=>x.s);
+      r[t+'Raw']=got.length?got.reduce((a,x)=>a+x.s.total,0):null;   // sum of ALL judges' totals
+      r[t+'n']=got.length;
+      got.forEach(x=>{r.cq+=x.s.q;r.cp+=x.s.p;r.cc+=x.s.c});
+    });
+    r.static=r.staticn?r.staticRaw+r.rev.s:null;          // static judges + static review
+    r.working=r.workingn?r.workingRaw+r.rev.w:null;       // working judges + working review
+    r.total=(r.static||0)+(r.working||0)+r.rev.c;          // + review given to static+working together
+    r.any=(r.staticn+r.workingn)>0;
+    return r;
+  });
+  rankBy(out,'static',r=>r.staticn>0);
+  rankBy(out,'working',r=>r.workingn>0);
+  rankBy(out,'total',r=>r.any);
+  ['static','working','total'].forEach(k=>out.forEach(r=>{r[k+'Tie']=r[k+'Rank']!=null&&out.filter(o=>o[k+'Rank']===r[k+'Rank']).length>1}));
+  const ranked=out.slice().sort((a,b)=>(b.any-a.any)||(b.total-a.total)||(a.school-b.school));
+  ranked.forEach(r=>{r.rank=r.totalRank});
+  const ties=[];
+  [['total','Final (static + working)'],['static','Static model'],['working','Working model']].forEach(([k,label])=>{
+    const m={};out.filter(r=>r[k+'Tie']&&r[k+'Rank']<=3).forEach(r=>{(m[r[k+'Rank']]=m[r[k+'Rank']]||[]).push(r)});
+    Object.keys(m).forEach(p=>ties.push({k,label,pos:+p,rows:m[p]}));
+  });
+  return {bySchool:out,ranked,ties};
+}
+const f=x=>x==null?'–':(Math.round(x*100)/100);
+const pos=p=>p?`<span class="pos ${p<=3?'t'+p:''}">${p}</span>`:'<span class="mut">–</span>';
+const posT=(p,t)=>pos(p)+(t&&p<=3?' <span class="bad">⚠</span>':'');
+
+function reviewPanel(ties,bySchool){
+  const ids=new Set();ties.forEach(g=>g.rows.forEach(r=>ids.add(r.school)));
+  Object.keys(review).forEach(i=>{const x=review[i];if(x&&(x.s||x.w||x.c))ids.add(+i)});
+  (S.extra||[]).forEach(i=>ids.add(i));
+  const rows=[...ids].sort((a,b)=>a-b).map(i=>bySchool[i-1]);
+  const inp=(i,k,lab,val)=>`<label class="rvl">${lab}<input class="rv" id="rv-${i}-${k}" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="${val||''}" placeholder="0"></label>`;
+  const cards=rows.map(r=>{
+    const tg=ties.filter(g=>g.rows.includes(r)).map(g=>g.label+': '+ORD[g.pos]);
+    const has=r.rev.s||r.rev.w||r.rev.c;
+    return `<div class="rvc"><div><b>${esc(r.name)}</b> <span class="mut">#${r.school}</span> ${tg.length?`<span class="bad"><b>⚠ Tie · ${esc(tg.join(' ; '))}</b></span>`:(has?'<span class="ok">✓ review marks given</span>':'')}</div>
+    <div class="mut" style="margin:4px 0 8px">Now: Static ${f(r.static)} · Working ${f(r.working)} · Final ${r.any?f(r.total):'–'}<br>All judges together: Quality ${r.cq} · Presentation ${r.cp} · Creativity ${r.cc}</div>
+    <div class="row" style="align-items:flex-end">${inp(r.school,'s','+ Static',r.rev.s)}${inp(r.school,'w','+ Working',r.rev.w)}${inp(r.school,'c','+ Final only<br>(static + working)',r.rev.c)}<button class="p" data-act="rsave" data-v="${r.school}">Save</button></div></div>`;
+  }).join('');
+  const opts=ALL.filter(i=>!ids.has(i)).map(i=>`<option value="${i}">${i}. ${esc(sname(i))}</option>`).join('');
+  return `<div class="card"><h2>Review marks (to break a tie)</h2>
+  <p class="mut">Tied schools in the top 3 appear here automatically. After your review, enter the extra marks (0–10, steps of 0.5) and press <b>Save</b>:<br>
+  <b>+ Static</b> adds to the static total, <b>+ Working</b> adds to the working total (both also count in the final total), <b>+ Final only</b> adds to the final total (static + working) only. Positions update immediately.</p>
+  ${cards||'<p class="ok"><b>✓ No ties in the top 3 right now.</b></p>'}
+  <div class="row" style="margin-top:10px;align-items:center"><select id="rx">${opts}</select><button data-act="radd">+ Add another school</button></div></div>`;
+}
+
+function results(){
+  const {bySchool,ranked,ties}=agg(),ns=maxSlots('static'),nw=maxSlots('working');
+  const revOf=(r,k)=>k==='static'?r.rev.s:k==='working'?r.rev.w:(r.rev.s+r.rev.w+r.rev.c);
+  const MED=['','🥇 1st','🥈 2nd','🥉 3rd'];
+  const podium=(title,k,big)=>{const rows=bySchool.filter(r=>r[k+'Rank']&&r[k+'Rank']<=3).sort((a,b)=>a[k+'Rank']-b[k+'Rank']||a.school-b.school);return `<div class="win${big?' big':''}"><small>${title}</small>`+(rows.length?rows.map(r=>`<div class="pl"><span>${MED[r[k+'Rank']]}</span> <b>${esc(r.name)}</b> <span class="mut">#${r.school} · ${f(r[k])} marks${revOf(r,k)?' (incl. review +'+revOf(r,k)+')':''}</span>${r[k+'Tie']?' <span class="bad"><b>⚠ TIE</b></span>':''}</div>`).join(''):'<span class="mut">No marks yet</span>')+'</div>'};
+  const wins=`<div class="wins">${podium('🏆 FINAL RESULT: static + working combined','total',1)}${podium('Static model: top 3','static')}${podium('Working model: top 3','working')}</div>`;
+  const tieAlert=ties.map(g=>`<div class="alert"><b>⚠ Tie for ${ORD[g.pos]} position · ${g.label}</b> (${f(g.rows[0][g.k])} marks): ${g.rows.map(r=>esc(r.name)+' (#'+r.school+')').join(', ')}<br><span class="mut">Give review marks in the "Review marks" box below.</span></div>`).join('');
+  let head='<tr><th>Overall<br>position</th><th>#</th><th>School</th>';
+  for(let k=1;k<=ns;k++)head+=`<th>Static<br>Judge ${k}</th>`;
+  head+='<th>Static<br>total</th><th>Static<br>position</th>';
+  for(let k=1;k<=nw;k++)head+=`<th>Working<br>Judge ${k}</th>`;
+  head+='<th>Working<br>total</th><th>Working<br>position</th><th>Grand total<br>(static + working)</th><th>Final position<br>(static + working)</th></tr>';
+  const jc=(r,t,n)=>{let s='';for(let k=0;k<n;k++){const x=r[t+'J'][k];s+=x?`<td class="j"><small>${esc(x.j.name)}</small><br>${x.s?'<b>'+x.s.total+'</b>':'<span class="mut">–</span>'}</td>`:'<td class="j mut">–</td>'}return s};
+  const rt=x=>x?` <small class="mut">(+${x})</small>`:'';
+  const body=ranked.map(r=>`<tr class="${r.totalTie&&r.rank<=3?'tie':''}"><td>${posT(r.rank,r.totalTie)}</td><td>${r.school}</td><td>${esc(r.name)}</td>${jc(r,'static',ns)}<td class="av gs">${f(r.static)}${rt(r.rev.s)}</td><td class="gs">${posT(r.staticRank,r.staticTie)}</td>${jc(r,'working',nw)}<td class="av gw">${f(r.working)}${rt(r.rev.w)}</td><td class="gw">${posT(r.workingRank,r.workingTie)}</td><td class="av">${r.any?f(r.total):'–'}${rt(r.rev.c)}</td><td>${posT(r.rank,r.totalTie)}</td></tr>`).join('');
+  const prog=TYPES.map(([t,l])=>`<h3>${l}</h3>`+JUDGES.filter(j=>j.type===t).map(j=>{const n=scores.filter(s=>s.jid===j.id&&s.type===j.type).length,tt=j.list.length;return `<div class="${tt&&n===tt?'ok':'mut'}">${tt&&n===tt?'✓ ':''}${esc(j.name)} <small>(schools ${esc(fmt(j.list))})</small> — ${n}/${tt}</div>`}).join('')).join('');
+  const warn=missing().map(m=>`<div class="bad">⚠ ${esc(m)}</div>`).join('');
+  return `<div class="card"><div class="mut">${scores.length} score sheets received · updates live</div>${warn}${tieAlert}${wins}</div>
+  ${reviewPanel(ties,bySchool)}
+  <div class="card"><div class="row" style="margin-bottom:10px"><button class="p" data-act="csv1">Download master sheet (CSV)</button><button data-act="csv2">Download ranking (CSV)</button></div>
+  <div class="tw"><table>${head}${body}</table></div>
+  <p class="mut">Static total = sum of all static judges' marks (+ static review marks). Working total = sum of all working judges' marks (+ working review marks). Grand total = static total + working total (+ final-only review marks). Review marks are shown in brackets and are used only to break ties. Schools still tied in the top 3 are marked ⚠.</p></div>
+  <div class="card"><h2>Judge progress</h2>${prog}</div>`;
+}
+function setup(){
+  return `<div class="card"><h2>Judges</h2><p class="mut">One judge per line: <b>Name, static or working, schools</b><br>Examples: <code>Dr. Ayesha Khan, static, 1-15</code> · <code>Ms. Sana Memon, working, 16-30</code> · <code>Mr. Ali, static, 1-5;9;20-25</code><br>Each judge judges only one model type and only the schools listed. Put two or more judges on the same schools if you want their marks averaged. Set this before judging starts; do not reorder or remove judges once marks are entered.</p>
+  <textarea id="jl" style="min-height:210px">${esc(JUDGES.map(j=>`${j.name}, ${j.type}, ${j.schools}`).join('\n'))}</textarea>
+  ${missing().map(m=>`<div class="bad">⚠ ${esc(m)}</div>`).join('')}
+  <div style="margin-top:10px"><button class="p" data-act="savejudges">Save judges</button></div></div>
+  <div class="card"><h2>School names</h2><p class="mut">One school per line, in order (line 1 = school 1 … line 30 = school 30).</p>
+  <textarea id="nm">${esc(ALL.map(i=>names[i]||DEMO_SCHOOLS[i-1]||'').join('\n'))}</textarea>
+  <div style="margin-top:10px"><button class="p" data-act="savenames">Save names</button></div></div>`;
+}
+
+function csv(rows){return '\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n')}
+async function dl(name,data){try{const d=await claude.use('downloads');if(!d)return toast('Download not available');await d.save({filename:name,data})}catch(e){toast('Download cancelled')}}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='tab'){S.tab=v;render()}
+  else if(a==='pick'){const j=JUDGES.find(x=>x.id===v);if(!j)return;S.jid=j.id;S.school=null;ls('jid',j.id);render()}
+  else if(a==='change'){S.jid=null;ls('jid','');render()}
+  else if(a==='chip'){S.school=+v;render()}
+  else if(a==='save'){
+    const J=cur();if(!J)return;const x=vals(S.school);
+    const ok=['q','p','c'].every(k=>x[k]!==''&&x[k]!=null&&+x[k]>=0&&+x[k]<=10);
+    if(!ok)return toast('Enter all three marks (0–10)');
+    try{
+      await db.doc('scores/'+S.school+'_'+J.type+'_'+J.id).set({school:S.school,type:J.type,jid:J.id,judge:J.name,q:+x.q,p:+x.p,c:+x.c,total:sum(x),ts:new Date().toISOString()});
+      delete draft[S.school];toast('Saved ✓');render();
+    }catch(err){toast('Could not save: '+(err.message||err.code))}
+  }
+  else if(a==='savenames'){
+    const l=$('#nm').value.split('\n'),o={};l.forEach((s,i)=>{if(i<N&&s.trim())o[i+1]=s.trim()});
+    try{await db.doc('config/schools').set({names:o});toast('Names saved ✓')}catch(err){toast('Could not save')}
+  }
+  else if(a==='savejudges'){
+    const lines=$('#jl').value.split('\n').map(s=>s.trim()).filter(Boolean),list=[];
+    for(const ln of lines){
+      const p=ln.split(','),schools=(p.pop()||'').trim(),type=(p.pop()||'').trim(),name=p.join(',').trim();
+      if(!name||!/^[sw]/i.test(type)||!parseSch(schools).length)return toast('Format: Name, static or working, 1-15');
+      list.push({name,type:/^s/i.test(type)?'static':'working',schools});
+    }
+    if(!list.length)return toast('Add at least one judge');
+    try{await db.doc('config/judges').set({list});toast('Judges saved ✓')}catch(err){toast('Could not save')}
+  }
+  else if(a==='radd'){const el=$('#rx');if(el&&el.value){S.extra=S.extra||[];S.extra.push(+el.value);render()}}
+  else if(a==='rsave'){
+    const i=+v,g=k=>{const el=$('#rv-'+i+'-'+k);return el&&el.value!==''?Math.round(Math.max(0,Math.min(10,+el.value||0))*2)/2:0};
+    const x={s:g('s'),w:g('w'),c:g('c')};
+    try{
+      if(x.s||x.w||x.c){await db.doc('review/'+i).set({school:i,s:x.s,w:x.w,c:x.c,ts:new Date().toISOString()});review[i]=x}
+      else if(review[i]){await db.doc('review/'+i).delete();delete review[i]}
+      toast('Review marks saved ✓');render();
+    }catch(err){toast('Could not save review marks')}
+  }
+  else if(a==='csv1'){
+    const {bySchool}=agg(),h=['School #','School'],RK={static:'s',working:'w'};
+    TYPES.forEach(([t,l])=>{const n=maxSlots(t);for(let k=1;k<=n;k++)h.push(`${l} - Judge ${k}`,`${l} J${k} Quality of model`,`${l} J${k} Quality of presentation`,`${l} J${k} Creativity`,`${l} J${k} Total /30`);h.push(`${l} review marks`,`${l} total (all judges + review)`,`${l} position`)});
+    h.push('Review marks (static + working)','Grand total (static + working)','Final position (static + working)');
+    const r=[h];
+    bySchool.forEach(x=>{
+      const row=[x.school,x.name];
+      TYPES.forEach(([t])=>{const n=maxSlots(t);for(let k=0;k<n;k++){const y=x[t+'J'][k];row.push(y?y.j.name:'',y&&y.s?y.s.q:'',y&&y.s?y.s.p:'',y&&y.s?y.s.c:'',y&&y.s?y.s.total:'')}row.push(x.rev[RK[t]]||'',f(x[t]),x[t+'Rank']||'')});
+      row.push(x.rev.c||'',x.any?f(x.total):'',x.rank||'');r.push(row);
+    });
+    dl('master-sheet.csv',csv(r));
+  }
+  else if(a==='csv2'){
+    const r=[['Final position','School #','School','Static total (incl. review)','Static position','Working total (incl. review)','Working position','Review marks (static + working)','Grand total (static + working)']];
+    agg().ranked.forEach(x=>r.push([x.rank||'',x.school,x.name,f(x.static),x.staticRank||'',f(x.working),x.workingRank||'',x.rev.c||'',x.any?f(x.total):'']));
+    dl('ranking.csv',csv(r));
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.classList.contains('mk'))return;
+  let n=t.value===''?'':Math.max(0,Math.min(10,Math.round(+t.value)));if(n!==''&&n!=+t.value)t.value=n;
+  const x=Object.assign({},vals(S.school));x[t.dataset.k]=n;draft[S.school]=x;
+  $('#tt').textContent=sum(x);$('#ss').textContent='';
+});
+
+const busy=()=>{const ae=document.activeElement;return ae&&(ae.classList.contains('mk')||ae.classList.contains('rv')||ae.id==='nm'||ae.id==='jl'||ae.id==='rx')};
+(async()=>{
+  try{
+    db=await claude.use('db');user=await claude.use('user');
+    if(user){try{isAdmin=await user.canEdit()}catch(e){}}
+    render();if(!db)return;
+    db.collection('scores').onSnapshot(s=>{scores=s.docs.map(d=>d.data()).filter(x=>x&&x.jid);if(!busy())render()},e=>toast('Connection problem'));
+    db.doc('config/schools').onSnapshot(s=>{names=s.exists?(s.data().names||{}):{};if(!busy())render()});
+    db.doc('config/judges').onSnapshot(s=>{const l=s.exists?(s.data().list||[]):[];JUDGES=mk(l.length?l:DEFAULT_RAW);if(!busy())render()});
+    db.collection('review').onSnapshot(s=>{review={};s.docs.forEach(d=>{const x=d.data();if(x&&x.school)review[x.school]={s:+x.s||0,w:+x.w||0,c:(x.c!=null?+x.c:+x.marks)||0}});if(!busy())render()});
+  }catch(e){render()}
+})();
+</script></body></html>
